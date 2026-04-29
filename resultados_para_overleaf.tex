@@ -1,0 +1,74 @@
+\section{Resultados y Discusión: Detección de Perturbaciones mediante LSTM-Autoencoder}
+
+Este apartado presenta los resultados obtenidos tras el entrenamiento y validación del modelo LSTM-Autoencoder diseñado para la detección de perturbaciones ecológicas en los páramos ecuatorianos, utilizando series temporales multiespectrales de Landsat durante el periodo 1986--2025.
+
+\subsection{Entrenamiento y Convergencia del Modelo}
+
+El modelo fue entrenado utilizando exclusivamente secuencias de ``Páramo Sano'' (clase 0) para aprender la firma temporal normal del ecosistema. La arquitectura LSTM fue capaz de minimizar el error cuadrático medio (MSE) de reconstrucción de manera estable, alcanzando un estado de convergencia óptimo antes de la época 60.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{curva_entrenamiento.png}
+    \caption{Curva de pérdida (MSE) durante el entrenamiento. La convergencia estable indica un aprendizaje robusto de los patrones fenológicos normales.}
+    \label{fig:entrenamiento}
+\end{figure}
+
+\subsection{Distribución del Error y Selección de Umbral}
+
+La detección de anomalías se basa en el Error de Reconstrucción (MSE). Se analizó la distribución de este error comparando píxeles sanos frente a perturbados confirmados. La Figura~\ref{fig:kde_error} muestra la densidad de probabilidad (KDE) donde se observa una diferenciación clara entre ambas clases.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{kde_error_sano_vs_perturbado.png}
+    \caption{Distribución KDE del error de reconstrucción (MSE). La separación entre las curvas permite establecer un umbral de decisión eficaz.}
+    \label{fig:kde_error}
+\end{figure}
+
+Para la clasificación final, se seleccionó un umbral óptimo basado en la maximización del F1-Score, comparándolo con el método estadístico de Tukey (Figura~\ref{fig:comparativa_umbrales}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{comparativa_umbrales.png}
+    \caption{Comparativa de selección de umbrales entre el método de Tukey y el Óptimo por F1-Score.}
+    \label{fig:comparativa_umbrales}
+\end{figure}
+
+\subsection{Desempeño Cuantitativo y Métricas}
+
+El desempeño del modelo se validó mediante un conjunto de datos balanceado, obteniendo una alta sensibilidad (Recall), lo cual es crítico para no omitir perturbaciones reales. Las métricas alcanzadas se resumen en la Tabla~\ref{tab:metricas}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Métricas de evaluación del modelo LSTM-Autoencoder.}
+    \label{tab:metricas}
+    \begin{tabular}{lc}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\ \hline
+        Exactitud (Accuracy) & 71.22\% \\
+        Precisión (Precision) & 65.96\% \\
+        \textbf{Sensibilidad (Recall)} & \textbf{87.72\%} \\
+        F1-Score & 75.29\% \\
+        \textbf{AUC-ROC} & \textbf{0.8136} \\ \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+\subsection{Dinámica Espacial y Casos de Estudio}
+
+El análisis temporal mediante mapas de calor (Figura~\ref{fig:calor}) permite identificar periodos de alta anomalía coincidentes con eventos de perturbación. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{mapa_calor_errores.png}
+    \caption{Mapa de calor del error de reconstrucción por punto y por año.}
+    \label{fig:calor}
+\end{figure}
+
+Finalmente, la Figura~\ref{fig:caso_estudio} ilustra un caso de éxito donde se observa que al ocurrir la pérdida de vegetación, las variables espectrales se desvían de la reconstrucción esperada, cruzando el umbral de detección establecido.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{caso_estudio_deteccion.png}
+    \caption{Detalle de detección en un punto de control. La línea roja marca el momento de detección por el LSTM-AE.}
+    \label{fig:caso_estudio}
+\end{figure}

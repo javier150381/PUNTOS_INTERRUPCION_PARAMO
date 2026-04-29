@@ -1,0 +1,21 @@
+# Caché de Python
+__pycache__/
+*.py[cod]
+
+# Archivos de datos pesados
+*.csv
+*.xlsx
+*.pkl
+
+# Modelos guardados (pesos)
+*.h5
+*.hdf5
+*.keras
+
+# Carpetas de salida o datos intermedios
+resultados_lstm/
+datos/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
